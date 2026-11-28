@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=index.html">
     <title>Backoffice - Home</title>
     <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -12,13 +11,57 @@
         <a href="home.html" class="activo">Home</a>
         <a href="index.html">Login</a>
         <a href="register.html">Registrar</a>
+        <button id="btn-salir" class="btn-nav">Cerrar sesión</button>
     </nav>
 
-    <main class="centrado">
-        <section class="aviso">
-            <h1>Acceso denegado</h1>
-            <p>Redirigiendo al login... Si no carga, <a href="index.html">entra aquí</a>.</p>
+    <main class="contenedor-home">
+        <header class="cabecera-home">
+            <h1>Proyectos Registrados</h1>
+            <button id="btn-agregar" class="btn btn-auto">Agregar proyecto</button>
+        </header>
+
+        <section id="seccion-form" class="caja caja-form oculto">
+            <h2 id="titulo-form" class="subtitulo">Nuevo Proyecto</h2>
+            <form id="form-proyecto" class="form">
+                <input type="hidden" id="proyecto-id">
+
+                <div class="grupo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" required>
+                </div>
+
+                <div class="grupo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" rows="3" required></textarea>
+                </div>
+
+                <div class="grupo">
+                    <label for="tecnologias">Tecnologías (separadas por coma)</label>
+                    <input type="text" id="tecnologias" placeholder="HTML, CSS, JavaScript">
+                </div>
+
+                <div class="grupo">
+                    <label for="repositorio">Repositorio (URL opcional)</label>
+                    <input type="url" id="repositorio" placeholder="https://github.com/...">
+                </div>
+
+                <div class="grupo">
+                    <label for="imagenes">Imágenes (URLs separadas por coma, opcional)</label>
+                    <input type="text" id="imagenes" placeholder="https://ejemplo.com/img1.png">
+                </div>
+
+                <div class="botones-fila">
+                    <button type="submit" class="btn">Guardar</button>
+                    <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+                </div>
+            </form>
         </section>
+
+        <p id="mensaje-home" class="mensaje"></p>
+
+        <section id="panel-proyectos" class="panel-proyectos"></section>
     </main>
+
+    <script src="js/home.js"></script>
 </body>
 </html>

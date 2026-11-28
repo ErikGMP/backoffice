@@ -20,7 +20,7 @@
                 <p>Iniciar sesión</p>
             </header>
 
-            <form action="home.html" method="GET" class="form">
+            <form id="form-login" class="form">
                 <div class="grupo">
                     <label for="correo">Correo</label>
                     <input type="email" id="correo" name="correo" required>
@@ -28,10 +28,11 @@
 
                 <div class="grupo">
                     <label for="clave">Contraseña</label>
-                    <input type="password" id="clave" name="clave" required>
+                    <input type="password" id="clave" name="clave" minlength="6" required>
                 </div>
 
                 <button type="submit" class="btn">Entrar</button>
+                <p id="mensaje" class="mensaje"></p>
             </form>
 
             <footer class="enlace">
@@ -39,5 +40,7 @@
             </footer>
         </div>
     </main>
+
+    <script src="js/auth.js"></script>
 </body>
 </html>

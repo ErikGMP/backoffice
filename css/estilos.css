@@ -1,3 +1,4 @@
+/* colores */
 :root {
     --cian: #0891b2;
     --negro: #0b0d10;
@@ -6,8 +7,10 @@
     --cian-oscuro: #0e7490;
     --borde: #262c36;
     --gris: #9ca3af;
+    --rojo: #991b1b;
 }
 
+/* general */
 * {
     margin: 0;
     box-sizing: border-box;
@@ -24,6 +27,7 @@ body {
     flex-direction: column;
 }
 
+/* barra arriba */
 .navbar {
     gap: 24px;
     background-color: var(--oscuro);
@@ -49,6 +53,22 @@ body {
     color: var(--cian);
 }
 
+.btn-nav {
+    border: 1px solid var(--borde);
+    color: var(--gris);
+    background-color: transparent;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-nav:hover {
+    color: var(--cian);
+    border-color: var(--cian);
+}
+
+/* login y registro */
 .centrado {
     padding: 16px;
     display: flex;
@@ -67,21 +87,29 @@ body {
     max-width: 360px;
 }
 
+.caja-form {
+    margin: 0 auto 24px auto;
+    max-width: 480px;
+}
+
 .titulo {
     margin-bottom: 20px;
 }
 
-.titulo h1 {
+.titulo h1,
+.subtitulo {
+    margin-bottom: 12px;
     color: var(--cian);
     font-size: 22px;
 }
 
 .titulo p {
+    font-size: 14px;
     margin-top: 4px;
     color: var(--gris);
-    font-size: 14px;
 }
 
+/* formulario */
 .form {
     gap: 14px;
     flex-direction: column;
@@ -101,7 +129,8 @@ body {
     font-size: 13px;
 }
 
-.grupo input {
+.grupo input,
+.grupo textarea {
     padding: 10px;
     color: var(--texto);
     border-radius: 4px;
@@ -110,13 +139,16 @@ body {
     font-size: 14px;
     border: 1px solid var(--borde);
     text-align: center;
+    font-family: Arial, sans-serif;
 }
 
-.grupo input:focus {
+.grupo input:focus,
+.grupo textarea:focus {
     border-color: var(--cian);
     outline: none;
 }
 
+/* botones y links */
 .btn {
     border: none;
     width: 100%;
@@ -134,6 +166,28 @@ body {
     background-color: var(--cian-oscuro);
 }
 
+.btn-auto {
+    padding: 10px 20px;
+    width: auto;
+    margin-top: 0;
+}
+
+.btn-secundario {
+    background-color: var(--borde);
+}
+
+.btn-secundario:hover {
+    background-color: #374151;
+}
+
+.btn-eliminar {
+    background-color: var(--rojo);
+}
+
+.btn-eliminar:hover {
+    background-color: #7f1d1d;
+}
+
 .enlace {
     color: var(--gris);
     font-size: 13px;
@@ -141,32 +195,111 @@ body {
 }
 
 .enlace a,
-.aviso a {
+.link-repo {
     text-decoration: none;
     color: var(--cian);
+    font-size: 14px;
 }
 
 .enlace a:hover,
-.aviso a:hover {
+.link-repo:hover {
     text-decoration: underline;
 }
 
-.aviso {
+.mensaje {
+    min-height: 18px;
+    color: var(--cian);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.oculto {
+    display: none;
+}
+
+/* home y proyectos */
+.contenedor-home {
+    padding: 24px 16px;
     width: 100%;
-    padding: 24px;
-    border: 1px solid var(--borde);
-    max-width: 420px;
+    margin: 0 auto;
+    max-width: 900px;
+}
+
+.cabecera-home {
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-direction: column;
+    display: flex;
+}
+
+.cabecera-home h1 {
+    font-size: 24px;
+    color: var(--cian);
+}
+
+.botones-fila {
+    margin-top: 8px;
+    gap: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.panel-proyectos {
+    margin-top: 16px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+}
+
+.tarjeta {
+    padding: 20px;
+    gap: 10px;
     background-color: var(--oscuro);
     border-radius: 6px;
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--borde);
 }
 
-.aviso h1 {
-    color: var(--cian);
-    margin-bottom: 8px;
+.tarjeta h3 {
     font-size: 18px;
+    color: var(--cian);
 }
 
-.aviso p {
+.tarjeta p {
     font-size: 14px;
     color: var(--gris);
+}
+
+.img-proyecto {
+    border-radius: 4px;
+    width: 100%;
+    object-fit: cover;
+    border: 1px solid var(--borde);
+    max-height: 160px;
+}
+
+.etiqueta-tec {
+    padding: 4px 10px;
+    color: var(--cian);
+    margin: 0 auto;
+    border-radius: 4px;
+    background-color: var(--negro);
+    font-size: 12px;
+    border: 1px solid var(--borde);
+}
+
+.vacio {
+    padding: 20px;
+    grid-column: 1 / -1;
+    color: var(--gris);
+}
+
+/* responsivo */
+@media (min-width: 768px) {
+    .panel-proyectos {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
