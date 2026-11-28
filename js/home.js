@@ -1,31 +1,8 @@
 const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
 
-function verificarToken() {
-    const token = localStorage.getItem("authToken");
-    if (!token || token === "undefined" || token === "null") {
-        return null;
-    }
-
-    try {
-        const partes = token.split(".");
-        if (partes.length !== 3) return null;
-
-        const payload = JSON.parse(atob(partes[1]));
-        if (payload.exp && payload.exp * 1000 < Date.now()) {
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("authUser");
-            return null;
-        }
-        return token;
-    } catch {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("authUser");
-        return null;
-    }
-}
-
-const token = verificarToken();
-if (!token) {
+// verificar token al entrar
+const token = localStorage.getItem("authToken");
+if (!token || token === "undefined" || token === "null") {
     window.location.replace("index.html");
 }
 
@@ -46,16 +23,6 @@ const btnAgregar = document.getElementById("btn-agregar");
 const btnCancelar = document.getElementById("btn-cancelar");
 const btnSalir = document.getElementById("btn-salir");
 
-let proyectos = [];
-
-function obtenerHeaders(conJson = false) {
-    const headers = { "auth-token": token };
-    if (conJson) {
-        headers["Content-Type"] = "application/json";
-    }
-    return headers;
-}
-
 function obtenerUserId() {
     try {
         const user = JSON.parse(localStorage.getItem("authUser"));
@@ -68,6 +35,7 @@ function obtenerUserId() {
     }
 }
 
+// cerrar sesion
 btnSalir.addEventListener("click", () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
@@ -90,11 +58,15 @@ function limpiarFormulario() {
     tituloForm.textContent = "Nuevo Proyecto";
 }
 
-async function cargarProyectos() {
+// GET /projects
+async function obtenerProyectos() {
     mensajeHome.textContent = "Cargando proyectos...";
     try {
         const res = await fetch(`${API_BASE}/projects`, {
-            headers: obtenerHeaders()
+            method: "GET",
+            headers: {
+                "auth-token": token
+            }
         });
 
         if (res.status === 401 || res.status === 403) {
@@ -106,19 +78,19 @@ async function cargarProyectos() {
 
         if (!res.ok) throw new Error("Error al obtener proyectos");
 
-        proyectos = await res.json();
+        const proyectos = await res.json();
         mensajeHome.textContent = "";
-        renderizarProyectos();
+        renderizarProyectos(proyectos);
     } catch (error) {
         mensajeHome.textContent = error.message;
     }
 }
 
-function renderizarProyectos() {
+function renderizarProyectos(proyectos) {
     panelProyectos.innerHTML = "";
 
     if (!Array.isArray(proyectos) || proyectos.length === 0) {
-        panelProyectos.innerHTML = `<p class="vacio">No hay proyectos registrados todavía.</p>`;
+        panelProyectos.innerHTML = `<p class="vacio">No hay proyectos registrados todavia.</p>`;
         return;
     }
 
@@ -144,6 +116,20 @@ function renderizarProyectos() {
     });
 }
 
+// GET /projects/:projectId
+async function obtenerProyectoPorId(projectId) {
+    const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+        method: "GET",
+        headers: {
+            "auth-token": token
+        }
+    });
+
+    if (!res.ok) throw new Error("No se pudo cargar el proyecto");
+    return res.json();
+}
+
+// POST /projects y PUT /projects/:projectId
 formProyecto.addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = inputId.value;
@@ -175,26 +161,30 @@ formProyecto.addEventListener("submit", async (e) => {
     }
 
     const url = id ? `${API_BASE}/projects/${id}` : `${API_BASE}/projects`;
-    const method = id ? "PUT" : "POST";
+    const metodo = id ? "PUT" : "POST";
 
     try {
         const res = await fetch(url, {
-            method,
-            headers: obtenerHeaders(true),
+            method: metodo,
+            headers: {
+                "Content-Type": "application/json",
+                "auth-token": token
+            },
             body: JSON.stringify(datos)
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Error al guardar proyecto");
+        if (!res.ok) throw new Error(data.message || "Error al guardar el proyecto");
 
         limpiarFormulario();
         seccionForm.classList.add("oculto");
-        await cargarProyectos();
+        await obtenerProyectos();
     } catch (error) {
         mensajeHome.textContent = error.message;
     }
 });
 
+// DELETE /projects/:projectId y boton actualizar
 panelProyectos.addEventListener("click", async (e) => {
     const id = e.target.dataset.id;
     if (!id) return;
@@ -203,31 +193,38 @@ panelProyectos.addEventListener("click", async (e) => {
         try {
             const res = await fetch(`${API_BASE}/projects/${id}`, {
                 method: "DELETE",
-                headers: obtenerHeaders()
+                headers: {
+                    "auth-token": token
+                }
             });
 
-            if (!res.ok) throw new Error("Error al eliminar proyecto");
-            await cargarProyectos();
+            if (!res.ok) throw new Error("Error al eliminar el proyecto");
+            await obtenerProyectos();
         } catch (error) {
             mensajeHome.textContent = error.message;
         }
     }
 
     if (e.target.classList.contains("btn-actualizar")) {
-        const proyecto = proyectos.find((item) => String(item._id || item.id) === String(id));
-        if (!proyecto) return;
+        try {
+            mensajeHome.textContent = "Cargando datos...";
+            const proyecto = await obtenerProyectoPorId(id);
+            mensajeHome.textContent = "";
 
-        inputId.value = id;
-        inputTitulo.value = proyecto.title || "";
-        inputDescripcion.value = proyecto.description || "";
-        inputTecnologias.value = Array.isArray(proyecto.technologies) ? proyecto.technologies.join(", ") : "";
-        inputRepositorio.value = proyecto.repository || "";
-        inputImagenes.value = Array.isArray(proyecto.images) ? proyecto.images.join(", ") : "";
+            inputId.value = proyecto._id || proyecto.id || id;
+            inputTitulo.value = proyecto.title || "";
+            inputDescripcion.value = proyecto.description || "";
+            inputTecnologias.value = Array.isArray(proyecto.technologies) ? proyecto.technologies.join(", ") : "";
+            inputRepositorio.value = proyecto.repository || "";
+            inputImagenes.value = Array.isArray(proyecto.images) ? proyecto.images.join(", ") : "";
 
-        tituloForm.textContent = "Actualizar Proyecto";
-        seccionForm.classList.remove("oculto");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+            tituloForm.textContent = "Actualizar Proyecto";
+            seccionForm.classList.remove("oculto");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (error) {
+            mensajeHome.textContent = error.message;
+        }
     }
 });
 
-cargarProyectos();
+obtenerProyectos();
