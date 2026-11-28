@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backoffice - Login</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="home.html">Home</a>
+        <a href="index.html" class="activo">Login</a>
+        <a href="register.html">Registrar</a>
+    </nav>
+
+    <main class="centrado">
+        <div class="caja">
+            <header class="titulo">
+                <h1>Backoffice</h1>
+                <p>Iniciar sesión</p>
+            </header>
+
+            <form action="home.html" method="GET" class="form">
+                <div class="grupo">
+                    <label for="correo">Correo</label>
+                    <input type="email" id="correo" name="correo" required>
+                </div>
+
+                <div class="grupo">
+                    <label for="clave">Contraseña</label>
+                    <input type="password" id="clave" name="clave" required>
+                </div>
+
+                <button type="submit" class="btn">Entrar</button>
+            </form>
+
+            <footer class="enlace">
+                <p>¿No tienes cuenta? <a href="register.html">Regístrate</a></p>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>
