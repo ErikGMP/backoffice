@@ -1,5 +1,25 @@
 const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
 
+const tokenExistente = localStorage.getItem("authToken");
+if (tokenExistente && tokenExistente !== "undefined" && tokenExistente !== "null") {
+    try {
+        const partes = tokenExistente.split(".");
+        if (partes.length === 3) {
+            const payload = JSON.parse(atob(partes[1]));
+            if (!payload.exp || payload.exp * 1000 > Date.now()) {
+                window.location.replace("home.html");
+            } else {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+            }
+        }
+    } catch {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authUser");
+    }
+}
+
+
 const formLogin = document.getElementById("form-login");
 const formRegister = document.getElementById("form-register");
 const mensaje = document.getElementById("mensaje");
